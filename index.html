@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Indices & Multilinear Extensions: Interactive Lecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 400px; } }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #475569; cursor: pointer; margin-top: -6px; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #cbd5e1; border-radius: 2px; }
+        .math-block { overflow-x: auto; padding: 1rem 0; }
+        #vennCanvas { cursor: crosshair; }
+    </style>
+    <!-- Chosen Palette: Scholarly Sand & Slate -->
+</head>
+<body class="bg-[#fdfbf7] text-slate-800 leading-relaxed font-sans">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-slate-800">GameTheory<span class="text-blue-600">Lab</span></span>
+                </div>
+                <div class="hidden sm:flex space-x-8 items-center">
+                    <button onclick="scrollToSection('shapley')" class="text-slate-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition">Shapley Definition</button>
+                    <button onclick="scrollToSection('derivation')" class="text-slate-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition">Full Derivation</button>
+                    <button onclick="scrollToSection('mle')" class="text-slate-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition">MLE Theorem</button>
+                    <button onclick="scrollToSection('unification')" class="text-slate-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition">Unification (BC & Integral)</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-white pb-12 pt-16 border-b border-slate-100">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+                Power Indices & Multilinear Extensions
+            </h1>
+            <p class="text-xl text-slate-500 mb-8 max-w-2xl mx-auto">
+                From Axioms to Calculus Unification: A Complete Theoretical Framework for Shapley Value & Banzhaf Index.
+            </p>
+            <div class="flex justify-center gap-4">
+                <button onclick="scrollToSection('shapley')" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition shadow-lg">
+                    Start Derivation
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-24">
+
+        <!-- Part 1: Shapley Value Definition -->
+        <section id="shapley" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-blue-600 pl-4">
+                <span class="text-blue-600 font-bold uppercase tracking-wide text-sm">Part 1</span>
+                <h2 class="text-3xl font-bold text-slate-900">The Shapley Value</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Mathematical Definition -->
+                <div class="space-y-6">
+                    <p class="text-lg text-slate-600">
+                        Shapley (1953) proposed a core idea: in a cooperative game $(N, v)$, the payoff allocated to player $i$ should equal their **expected marginal contribution** across all possible "arrival orders".
+                    </p>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-2">The Original Formula</h3>
+                        <div class="math-block text-lg">
+                            $$ \phi_i(v) = \sum_{S \subseteq N \setminus \{i\}} \frac{s! (n-s-1)!}{n!} [v(S \cup \{i\}) - v(S)] $$
+                        </div>
+                        <ul class="list-disc list-inside text-sm text-slate-600 space-y-1 mt-2">
+                            <li>$s = |S|$: Size of the existing coalition.</li>
+                            <li>$n!$: Total number of permutations of players.</li>
+                            <li>$\frac{s!(n-s-1)!}{n!}$: Probability that coalition $S$ precedes player $i$ in a random permutation.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Interactive Example: Landowner Game -->
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-slate-800 mb-4 flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        Intuitive Verification: The Landowner Game
+                    </h3>
+                    <p class="text-sm text-slate-500 mb-4">
+                        Setup: Player 1 (Landowner) must cooperate with any Peasant (2 or 3) to gain 100. Modify values below to observe index shifts.
+                    </p>
+
+                    <!-- Input Grid -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-500 mb-1">v({1,2}) & v({1,3})</label>
+                            <input type="number" id="v_mixed" value="100" class="w-full text-right font-mono border-b border-slate-300 focus:outline-none focus:border-blue-500" oninput="updateAll()">
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-500 mb-1">v({1,2,3})</label>
+                            <input type="number" id="v_grand" value="100" class="w-full text-right font-mono border-b border-slate-300 focus:outline-none focus:border-blue-500" oninput="updateAll()">
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="indicesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 2: COMPLETE Derivation -->
+        <section id="derivation" class="scroll-mt-24 bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
+            <div class="mb-8 border-l-4 border-indigo-600 pl-4">
+                <span class="text-indigo-600 font-bold uppercase tracking-wide text-sm">Part 2</span>
+                <h2 class="text-3xl font-bold text-slate-900">Rigorous Axiomatic Derivation</h2>
+                <p class="text-slate-500 mt-2">Determining the Shapley Value uniquely using linear algebra, independent of factorials.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- Theory Column -->
+                <div class="space-y-8">
+                    
+                    <!-- 1. Axioms -->
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 border-b border-indigo-100 pb-1">1. The Three Axioms</h3>
+                        <p class="text-sm text-slate-600 mb-2">We seek a unique operator $\phi$ satisfying:</p>
+                        <ul class="list-disc list-inside space-y-2 bg-indigo-50 p-4 rounded text-sm text-slate-800">
+                            <li><strong>Efficiency:</strong> $\sum_{i \in N} \phi_i(v) = v(N)$.</li>
+                            <li><strong>Symmetry:</strong> If players are substitutes, they receive equal payoffs.</li>
+                            <li><strong>Additivity:</strong> $\phi(v + w) = \phi(v) + \phi(w)$.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 2. Basis Games Definition -->
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 border-b border-indigo-100 pb-1">2. Definition of Basis Games</h3>
+                        <p class="text-sm text-slate-600 mb-2">Define the <strong>Unanimity Game</strong> $u_T$ as:</p>
+                        <div class="math-block text-sm bg-white border border-slate-200 p-2 rounded">
+                            $$ u_T(S) = \begin{cases} 1 & \text{if } T \subseteq S \\ 0 & \text{otherwise} \end{cases} $$
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">This means a payoff of 1 is gained if and only if coalition $S$ contains the core team $T$.</p>
+                    </div>
+
+                    <!-- 3. Carrier & Solution -->
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 border-b border-indigo-100 pb-1">3. Carrier Lemma & Basis Solution</h3>
+                        <p class="text-sm text-slate-600">
+                            Clearly, $T$ is the minimal <strong>Carrier</strong> of $u_T$ (players outside $T$ contribute nothing).
+                            <br>By Efficiency and Symmetry, the solution for $u_T$ must be:
+                        </p>
+                        <div class="math-block text-sm">
+                            $$ \phi_i(u_T) = \begin{cases} 1/|T| & i \in T \\ 0 & i \notin T \end{cases} $$
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Decomposition & Mobius Column -->
+                <div class="flex flex-col space-y-8">
+                    
+                    <!-- 4. Decomposition -->
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 border-b border-indigo-100 pb-1">4. Decomposition & Möbius Inversion</h3>
+                        <p class="text-sm text-slate-600 mb-2">
+                            Using Additivity, any game $v$ can be decomposed into a linear combination of basis games:
+                            $$ v = \sum_{T \subseteq N} c_T u_T $$
+                        </p>
+                        <div class="bg-white border-l-4 border-indigo-400 pl-4 py-3 shadow-sm">
+                            <p class="text-xs font-bold text-indigo-800 uppercase mb-1">Möbius Inversion Formula</p>
+                            <div class="math-block text-base text-slate-800">
+                                $$ c_T = \sum_{S \subseteq T} (-1)^{|T|-|S|} v(S) $$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual -->
+                    <div class="flex flex-col items-center bg-slate-50 rounded-xl p-4 border border-slate-200 flex-grow">
+                        <h4 class="text-sm font-bold text-slate-500 mb-2 w-full text-center">Visualizing Harsanyi Dividends $c_T$</h4>
+                        <div class="relative w-full max-w-[280px] aspect-square">
+                            <canvas id="vennCanvas" width="280" height="280"></canvas>
+                            <div id="vennTooltip" class="absolute top-0 left-0 bg-white/95 border border-slate-300 p-2 rounded shadow-lg text-xs pointer-events-none hidden transition-opacity" style="max-width: 150px;">
+                                <strong class="text-indigo-700 block mb-1" id="vennTitle">Region</strong>
+                                <span id="vennDesc">Description</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Final Result -->
+                    <div class="bg-indigo-50 p-4 rounded border border-indigo-100">
+                        <h3 class="text-sm font-bold text-indigo-900 mb-1">5. Final Linear Result</h3>
+                        <div class="math-block text-base">
+                            $$ \phi_i(v) = \sum_{T: i \in T} \frac{c_T}{|T|} $$
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Live Calc -->
+            <div class="mt-8 pt-8 border-t border-slate-100">
+                <h3 class="text-lg font-bold text-slate-800 mb-4">Real-time Calculation of Dividends $c_T$</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dividendsOutput">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 3: MLE -->
+        <section id="mle" class="scroll-mt-24">
+            <div class="mb-6 border-l-4 border-purple-600 pl-4">
+                <span class="text-purple-600 font-bold uppercase tracking-wide text-sm">Part 3</span>
+                <h2 class="text-3xl font-bold text-slate-900">Multilinear Extension (MLE)</h2>
+            </div>
+            
+            <p class="text-lg text-slate-600 mb-8 max-w-3xl">
+                MLE extends the discrete game defined on vertices $\{0,1\}^n$ to the interior of the hypercube $[0,1]^n$.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="col-span-1 space-y-6">
+                    
+                    <!-- 1. Definition -->
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-2 border-b pb-2">1. Probabilistic Definition</h3>
+                        <p class="text-xs text-slate-500 mb-2">
+                            Let $x_i$ be the probability that player $i$ participates. $f(x)$ is the expected value of the coalition $S$:
+                        </p>
+                        <div class="math-block text-sm">
+                            $$ f(x) = \sum_{S \subseteq N} v(S) \prod_{i \in S} x_i \prod_{j \notin S} (1-x_j) $$
+                        </div>
+                    </div>
+
+                    <!-- 2. Theorem -->
+                    <div class="bg-purple-50 p-5 rounded-lg border border-purple-100">
+                        <h3 class="font-bold text-purple-900 mb-2 border-b border-purple-200 pb-2">2. Polynomial Theorem</h3>
+                        <p class="text-xs text-purple-700 mb-2">
+                            Using $c_T$ (Part 2), the above simplifies to an elegant polynomial form:
+                        </p>
+                        <div class="math-block text-sm text-purple-900">
+                            $$ f(x) = \sum_{T \subseteq N} c_T \prod_{i \in T} x_i $$
+                        </div>
+                        <p class="text-xs text-purple-500 mt-2">
+                            *This form is much more convenient for calculus operations (derivatives, integrals).
+                        </p>
+                    </div>
+
+                    <!-- CONTROLS -->
+                    <div class="bg-white p-5 rounded-lg border border-slate-200">
+                        <h4 class="font-bold text-slate-800 text-sm mb-4">3. Interactive Control (Vector x)</h4>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-xs font-bold text-slate-600">P1 Probability ($x_1$)</label>
+                                    <span id="val_x1" class="text-xs font-mono text-purple-600 font-bold bg-purple-50 px-2 py-0.5 rounded">0.50</span>
+                                </div>
+                                <input type="range" id="slider_x1" min="0" max="1" step="0.05" value="0.5" class="w-full h-2 bg-purple-100 rounded-lg cursor-pointer accent-purple-600" oninput="updateMLE()">
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="text-xs font-bold text-slate-600">P2 Probability ($x_2$)</label>
+                                    <span id="val_x2" class="text-xs font-mono text-purple-600 font-bold bg-purple-50 px-2 py-0.5 rounded">0.50</span>
+                                </div>
+                                <input type="range" id="slider_x2" min="0" max="1" step="0.05" value="0.5" class="w-full h-2 bg-purple-100 rounded-lg cursor-pointer accent-purple-600" oninput="updateMLE()">
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100">
+                            <span class="text-xs text-slate-500 uppercase tracking-wide">Expected Value f(x)</span>
+                            <div class="text-3xl font-bold text-purple-800 mt-1" id="mleValue">--</div>
+                            <p class="text-xs text-slate-400 mt-1">
+                                At x=(1,1), f(x) = v({1,2}).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Visualization -->
+                <div class="col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden relative h-[550px]">
+                    <div id="mlePlot" class="w-full h-full"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 4: Unification -->
+        <section id="unification" class="scroll-mt-24 pb-24">
+            <div class="mb-6 border-l-4 border-red-600 pl-4">
+                <span class="text-red-600 font-bold uppercase tracking-wide text-sm">Part 4</span>
+                <h2 class="text-3xl font-bold text-slate-900">Unified Perspective: Owen's Formula</h2>
+            </div>
+
+            <!-- RESTORED: Banzhaf Original Definition -->
+            <div class="mb-8 bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800 mb-3">Original Definition of BC Index</h3>
+                <p class="text-slate-600 text-sm mb-4">
+                    The Banzhaf Index $\beta_i$ considers the number of **Swings** rather than arrival order.
+                    Assuming all $2^{n-1}$ possible coalitions appear with equal probability.
+                </p>
+                <div class="math-block text-base bg-slate-50 p-4 rounded border border-slate-100">
+                    $$ \beta_i(v) = \frac{1}{2^{n-1}} \sum_{S \subseteq N \setminus \{i\}} [v(S \cup \{i\}) - v(S)] $$
+                </div>
+            </div>
+
+            <!-- Unified View Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Banzhaf Card -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-red-500 relative overflow-hidden">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-2">Banzhaf (MLE View)</h3>
+                    <div class="bg-red-50 p-3 rounded mb-4 text-xs text-slate-700">
+                        <strong class="block text-red-900 mb-1">Probabilistic Assumption:</strong>
+                        Each player participates independently with probability $1/2$. This is equivalent to assuming all subsets appear with probability $1/2^n$ (Veil of Ignorance).
+                    </div>
+                    <div class="math-block text-xl text-center py-4">
+                        $$ \beta_i = \frac{\partial f}{\partial x_i} \left( \frac{1}{2}, \dots, \frac{1}{2} \right) $$
+                    </div>
+                    <p class="text-center text-xs text-slate-400">Gradient at the Center</p>
+                </div>
+
+                <!-- Shapley Card -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-500 relative overflow-hidden">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-2">Shapley (MLE View)</h3>
+                    <div class="bg-blue-50 p-3 rounded mb-4 text-xs text-slate-700">
+                        <strong class="block text-blue-900 mb-1">Probabilistic Assumption:</strong>
+                        Probability $t$ varies from 0 to 1 (Random Arrival Process). We integrate (average) over all "scale probabilities".
+                    </div>
+                    <div class="math-block text-xl text-center py-4">
+                        $$ \phi_i = \int_0^1 \frac{\partial f}{\partial x_i} (t, \dots, t) \, dt $$
+                    </div>
+                    <p class="text-center text-xs text-slate-400">Path Integral along Diagonal</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Logic and State ---
+        let gameData = {
+            1: 0, 2: 0, 3: 0,
+            12: 100, 13: 100, 23: 0, // 23 is default 0
+            123: 100
+        };
+        
+        let dividends = {};
+        let shapleyValues = [0, 0, 0];
+        let banzhafValues = [0, 0, 0];
+        let chartInstance = null;
+        let plotInstance = null;
+
+        // 1. Calculate Dividends (Implementing Mobius Inversion)
+        function calculateDividends() {
+            dividends['1'] = gameData['1'];
+            dividends['2'] = gameData['2'];
+            dividends['3'] = gameData['3'];
+            // c_ij = v(ij) - v(i) - v(j)
+            dividends['12'] = gameData['12'] - dividends['1'] - dividends['2'];
+            dividends['13'] = gameData['13'] - dividends['1'] - dividends['3'];
+            dividends['23'] = gameData['23'] - dividends['2'] - dividends['3'];
+            // c_123 = v(123) - (sum of all subsets)
+            let sumSub = dividends['1'] + dividends['2'] + dividends['3'] + 
+                         dividends['12'] + dividends['13'] + dividends['23'];
+            dividends['123'] = gameData['123'] - sumSub;
+        }
+
+        // 2. Calculate Indices
+        function calculateIndices() {
+            let p1_s = dividends['1'] + dividends['12']/2 + dividends['13']/2 + dividends['123']/3;
+            let p2_s = dividends['2'] + dividends['12']/2 + dividends['23']/2 + dividends['123']/3;
+            let p3_s = dividends['3'] + dividends['13']/2 + dividends['23']/2 + dividends['123']/3;
+            shapleyValues = [p1_s, p2_s, p3_s];
+
+            let p1_b = dividends['1'] + dividends['12']*(0.5) + dividends['13']*(0.5) + dividends['123']*(0.25);
+            let p2_b = dividends['2'] + dividends['12']*(0.5) + dividends['23']*(0.5) + dividends['123']*(0.25);
+            let p3_b = dividends['3'] + dividends['13']*(0.5) + dividends['23']*(0.5) + dividends['123']*(0.25);
+            banzhafValues = [p1_b, p2_b, p3_b];
+        }
+
+        // --- UI Updates ---
+        function updateAll() {
+            const vMixed = parseFloat(document.getElementById('v_mixed').value) || 0;
+            const vGrand = parseFloat(document.getElementById('v_grand').value) || 0;
+            gameData['12'] = vMixed;
+            gameData['13'] = vMixed;
+            gameData['123'] = vGrand;
+            
+            calculateDividends();
+            calculateIndices();
+            updateChart();
+            renderDividends();
+            updateMLE();
+            drawVenn(); 
+        }
+
+        function updateChart() {
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = shapleyValues;
+                chartInstance.data.datasets[1].data = banzhafValues;
+                chartInstance.update();
+            } else {
+                const ctx = document.getElementById('indicesChart').getContext('2d');
+                chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['P1 (Landowner)', 'P2 (Peasant A)', 'P3 (Peasant B)'],
+                        datasets: [
+                            { label: 'Shapley (Φ)', data: shapleyValues, backgroundColor: '#3b82f6', borderRadius: 4 },
+                            { label: 'Banzhaf (β)', data: banzhafValues, backgroundColor: '#ef4444', borderRadius: 4 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+        }
+
+        function renderDividends() {
+            const container = document.getElementById('dividendsOutput');
+            const keys = ['1', '2', '3', '12', '13', '23', '123'];
+            let html = '';
+            keys.forEach(k => {
+                const val = dividends[k];
+                if (Math.abs(val) < 0.01) return;
+                const label = k.split('').join(',');
+                html += `
+                    <div class="bg-white p-3 rounded border border-slate-200 shadow-sm flex justify-between items-center">
+                        <span class="font-mono text-xs text-slate-500">c<sub>{${label}}</sub></span>
+                        <span class="font-bold text-indigo-700">${val.toFixed(1)}</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html || '<div class="col-span-4 text-center text-slate-400 italic">All Dividends are 0</div>';
+        }
+
+        // --- Venn Diagram Logic ---
+        function drawVenn() {
+            const canvas = document.getElementById('vennCanvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = 80;
+            
+            const p1 = { x: cx, y: cy - 40, label: "1" };
+            const p2 = { x: cx - 40, y: cy + 30, label: "2" };
+            const p3 = { x: cx + 40, y: cy + 30, label: "3" };
+            
+            ctx.clearRect(0, 0, w, h);
+            
+            function drawCircle(p, color) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+            
+            drawCircle(p1, 'rgba(59, 130, 246, 0.3)'); // Blue
+            drawCircle(p2, 'rgba(239, 68, 68, 0.3)');  // Red
+            drawCircle(p3, 'rgba(34, 197, 94, 0.3)');  // Green
+            
+            ctx.font = "bold 14px sans-serif";
+            ctx.fillStyle = "#334155";
+            ctx.textAlign = "center";
+            ctx.fillText("c1", p1.x, p1.y - 40);
+            ctx.fillText("c2", p2.x - 40, p2.y + 40);
+            ctx.fillText("c3", p3.x + 40, p3.y + 40);
+            
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "12px sans-serif";
+            ctx.fillText("c12", (p1.x + p2.x)/2 - 15, (p1.y + p2.y)/2);
+            ctx.fillText("c13", (p1.x + p3.x)/2 + 15, (p1.y + p3.y)/2);
+            ctx.fillText("c23", (p2.x + p3.x)/2, (p2.y + p3.y)/2 + 15);
+            ctx.font = "bold 12px sans-serif";
+            ctx.fillText("c123", cx, cy + 10);
+        }
+        
+        const vennCanvas = document.getElementById('vennCanvas');
+        const tooltip = document.getElementById('vennTooltip');
+        const tTitle = document.getElementById('vennTitle');
+        const tDesc = document.getElementById('vennDesc');
+        
+        vennCanvas.addEventListener('mousemove', (e) => {
+            const rect = vennCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const w = vennCanvas.width;
+            const h = vennCanvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = 80;
+            
+            const d1 = Math.hypot(x - cx, y - (cy - 40));
+            const d2 = Math.hypot(x - (cx - 40), y - (cy + 30));
+            const d3 = Math.hypot(x - (cx + 40), y - (cy + 30));
+            
+            const in1 = d1 < r;
+            const in2 = d2 < r;
+            const in3 = d3 < r;
+            
+            let region = "";
+            let desc = "";
+            let title = "";
+            
+            if (in1 && in2 && in3) {
+                title = "c_123 (Core Intersection)";
+                desc = "Mobius: v(123) - (c1+c2+c3 + c12+c13+c23)";
+                region = "123";
+            } else if (in1 && in2) {
+                title = "c_12 (P1+P2)";
+                desc = "Mobius: v(12) - c1 - c2";
+                region = "12";
+            } else if (in1 && in3) {
+                title = "c_13 (P1+P3)";
+                desc = "Mobius: v(13) - c1 - c3";
+                region = "13";
+            } else if (in2 && in3) {
+                title = "c_23 (P2+P3)";
+                desc = "Mobius: v(23) - c2 - c3";
+                region = "23";
+            } else if (in1) {
+                title = "c_1 (P1 Independent)";
+                desc = "Value of P1 alone v(1).";
+                region = "1";
+            } else if (in2) {
+                title = "c_2 (P2 Independent)";
+                desc = "Value of P2 alone v(2).";
+                region = "2";
+            } else if (in3) {
+                title = "c_3 (P3 Independent)";
+                desc = "Value of P3 alone v(3).";
+                region = "3";
+            }
+            
+            if (region) {
+                tooltip.style.display = 'block';
+                tooltip.style.left = (e.clientX - rect.left + 15) + 'px';
+                tooltip.style.top = (e.clientY - rect.top + 15) + 'px';
+                tTitle.innerText = title;
+                tDesc.innerText = desc;
+            } else {
+                tooltip.style.display = 'none';
+            }
+        });
+        
+        vennCanvas.addEventListener('mouseleave', () => {
+            tooltip.style.display = 'none';
+        });
+
+        // --- MLE Logic ---
+        function updateMLE() {
+            const x1 = parseFloat(document.getElementById('slider_x1').value);
+            const x2 = parseFloat(document.getElementById('slider_x2').value);
+            document.getElementById('val_x1').innerText = x1.toFixed(2);
+            document.getElementById('val_x2').innerText = x2.toFixed(2);
+            const val = dividends['1']*x1 + dividends['2']*x2 + dividends['12']*x1*x2;
+            document.getElementById('mleValue').innerText = val.toFixed(2);
+            drawSurface();
+        }
+
+        function drawSurface() {
+            const x = [], y = [], z = [];
+            for (let i=0; i<=1; i+=0.05) {
+                let rx = [], ry = [], rz = [];
+                for (let j=0; j<=1; j+=0.05) {
+                    rx.push(i);
+                    ry.push(j);
+                    rz.push(dividends['1']*i + dividends['2']*j + dividends['12']*i*j);
+                }
+                x.push(rx); y.push(ry); z.push(rz);
+            }
+            const data = [{
+                type: 'surface',
+                x: x, y: y, z: z,
+                colorscale: 'Viridis',
+                showscale: false,
+                opacity: 0.9,
+                contours: { z: { show: true, usecolormap: true, highlightcolor: "#fff", project: { z: true } } }
+            }];
+            const layout = {
+                margin: { l:0, r:0, b:0, t:0 },
+                scene: {
+                    xaxis: {title: 'P1'},
+                    yaxis: {title: 'P2'},
+                    zaxis: {title: 'Exp. Value'},
+                    camera: { eye: {x: 1.5, y: 1.5, z: 1.2} }
+                }
+            };
+            Plotly.react('mlePlot', data, layout, {displayModeBar: false});
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({behavior: 'smooth'});
+        }
+
+        window.addEventListener('load', () => {
+            updateAll();
+        });
+    </script>
+</body>
+</html>
